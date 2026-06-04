@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlacementOS — Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav id="navbar">
+    <span class="logo">PlacementOS</span>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link active">Dashboard</a>
+      <a href="admin.html" class="nav-link">Admin</a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    <!-- Page Header -->
+    <div class="page-header">
+      <h1>Placement Dashboard</h1>
+      <p class="subtitle">Meet Vachhani · 22MIM10069 · Integrated M.Tech AI</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-grid" id="stats-grid"></div>
+
+    <!-- Event Sections -->
+    <section id="section-today"></section>
+    <section id="section-upcoming"></section>
+    <div id="empty-state" class="empty-state" style="display:none">
+      <div class="empty-icon">📭</div>
+      <p>No upcoming events. Emails are checked every 5 minutes.</p>
+    </div>
+    <section id="section-past"></section>
+  </main>
+
+  <!-- script.js contains API_BASE, apiFetch, all render functions, and initDashboard() -->
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# PlacementOS — Python dependencies
+# Install all with: pip install -r requirements.txt
+
+flask==3.0.3
+flask-cors==4.0.1          # Allow frontend (HTML file) to call backend APIs
+python-dotenv==1.0.1       # Load .env file into os.environ
+supabase==2.5.1            # Supabase Python SDK
+groq==0.9.0                # Groq AI SDK (Llama 3 / fast inference)
+google-auth==2.30.0        # Google OAuth base library
+google-auth-oauthlib==1.2.1
+google-api-python-client==2.133.0   # Gmail API
+firebase-admin==6.5.0      # Firebase push notifications
+requests==2.32.3           # Simple HTTP requests (used in cron)
+apscheduler==3.10.4        # Background scheduler (replaces Vercel cron)

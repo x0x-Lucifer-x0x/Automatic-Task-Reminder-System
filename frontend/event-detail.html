@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Detail — PlacementOS</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <nav id="navbar">
+    <span class="logo">PlacementOS</span>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link active">Dashboard</a>
+      <a href="admin.html" class="nav-link">Admin</a>
+    </div>
+  </nav>
+
+  <main>
+    <a href="index.html" style="display:inline-block;margin-bottom:20px;font-size:14px;color:var(--muted)">
+      ← Back to Dashboard
+    </a>
+    <!-- Content is injected here by JS -->
+    <div id="event-detail-content">
+      <p style="color:var(--muted);font-size:14px;padding:20px 0">Loading event...</p>
+    </div>
+  </main>
+
+  <!-- Load shared helpers (API_BASE, apiFetch, priorityBadge, formatDate, renderChecklist) -->
+  <script src="script.js"></script>
+
+  <script>
+    // ─────────────────────────────────────────────────────────
+    // event-detail.html logic
+    // Reads ?key= from the URL, fetches the event from the
+    // backend, then renders the full detail view.
+    // ─────────────────────────────────────────────────────────
+
+    function getEventKey() {
+      return new URLSearchParams(window.location.search).get("key");
+    }
+
+    async function initEventDetail() {
+      const key       = getEventKey();
+      const container = document.getElementById("event-detail-content");
+
+      if (!key) {
+        container.innerHTML = `<p style="color:var(--muted)">No event key in URL.</p>`;
+        return;
+      }
+
+      // ★ FETCH single event from backend ★
+      // GET http://localhost:5000/api/events/<event_key>
+      const response = await apiFetch(`/events/${key}`);
+
+      if (!response.ok) {
+        container.innerHTML = `
+          <div style="background:#ef444411;border:1px solid #ef444433;border-radius:12px;
+                      padding:20px;color:#ef4444;font-size:14px">
+            ⚠ ${response.error || "Event not found"}
+          </div>`;
+        return;
+      }
+
+      const event = response.data;
+      document.title = `${event.title} — PlacementOS`;
+
+      let modeText = "";
+      if (event.mode === "online")  modeText = "💻 Online";
+      if (event.mode === "offline") modeText = "🏢 Offline";
+
+      container.innerHTML = `
+
+        <!-- Title + Priority Badge -->
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;
+                    gap:12px;margin-bottom:24px;flex-wrap:wrap">
+          <div>
+            <h1 style="font-size:22px;font-weight:700;letter-spacing:-0.5px;margin-bottom:8px">
+              ${event.title}
+            </h1>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted)">
+              <span>📅 ${formatDate(event.event_date)}</span>
+              ${event.event_time ? `<span>🕐 ${event.event_time}</span>` : ""}
+              ${event.location   ? `<span>📍 ${event.location}</span>` : ""}
+              ${modeText         ? `<span>${modeText}</span>` : ""}
+              ${event.compulsory ? `<span style="color:#ef4444">⚡ Compulsory</span>` : ""}
+            </div>
+          </div>
+          ${priorityBadge(event.priority)}
+        </div>
+
+        <!-- Shortlisted / Eligible badges -->
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px">
+          ${event.shortlisted === "true"
+            ? `<span style="background:#22c55e22;color:#22c55e;border:1px solid #22c55e44;
+                           border-radius:6px;padding:3px 12px;font-size:12px;font-weight:600">
+                ✓ SHORTLISTED</span>` : ""}
+          ${event.eligible === "true"
+            ? `<span style="background:#3b82f622;color:#3b82f6;border:1px solid #3b82f644;
+                           border-radius:6px;padding:3px 12px;font-size:12px;font-weight:600">
+                ELIGIBLE</span>` : ""}
+          ${event.eligible === "false"
+            ? `<span style="background:#ef444422;color:#ef4444;border:1px solid #ef444444;
+                           border-radius:6px;padding:3px 12px;font-size:12px;font-weight:600">
+                NOT ELIGIBLE</span>` : ""}
+        </div>
+
+        <!-- Company Info -->
+        ${event.company_name ? `
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-header"><h2>Company</h2></div>
+            <div style="padding:16px 20px;display:flex;flex-wrap:wrap;gap:20px;font-size:14px">
+              ${event.company_name     ? `<div><span style="color:var(--muted)">Company </span>${event.company_name}</div>` : ""}
+              ${event.company_role     ? `<div><span style="color:var(--muted)">Role </span>${event.company_role}</div>` : ""}
+              ${event.company_ctc      ? `<div><span style="color:var(--muted)">CTC </span>${event.company_ctc}</div>` : ""}
+              ${event.company_deadline ? `<div><span style="color:var(--muted)">Deadline </span>${formatDate(event.company_deadline)}</div>` : ""}
+            </div>
+          </div>
+        ` : ""}
+
+        <!-- Interactive Checklist -->
+        ${event.checklist && event.checklist.length > 0 ? `
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-header"><h2>Checklist</h2></div>
+            <div id="checklist-container" style="padding:0 20px 4px"></div>
+          </div>
+        ` : ""}
+
+        <!-- Requirements -->
+        ${event.requirements && event.requirements.length > 0 ? `
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-header"><h2>Requirements</h2></div>
+            <div style="padding:4px 20px 8px">
+              ${event.requirements.map(r =>
+                `<div style="padding:8px 0;font-size:14px;border-bottom:1px solid var(--border)">• ${r}</div>`
+              ).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        <!-- Warnings -->
+        ${event.warnings && event.warnings.length > 0 ? `
+          <div style="background:#ef444411;border:1px solid #ef444433;border-radius:12px;
+                      padding:16px 20px;margin-bottom:20px">
+            <div style="font-weight:600;color:#ef4444;margin-bottom:8px">⚠ Warnings</div>
+            ${event.warnings.map(w =>
+              `<div style="font-size:14px;color:#ef4444;padding:2px 0">• ${w}</div>`
+            ).join("")}
+          </div>
+        ` : ""}
+
+        <!-- Notes -->
+        ${event.notes ? `
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-header"><h2>Notes</h2></div>
+            <div style="padding:14px 20px;font-size:14px;color:var(--muted);line-height:1.7">
+              ${event.notes}
+            </div>
+          </div>
+        ` : ""}
+      `;
+
+      // Mount the interactive checklist after HTML is in the DOM
+      const checklistContainer = document.getElementById("checklist-container");
+      if (checklistContainer) {
+        renderChecklist(checklistContainer, event.checklist);
+      }
+    }
+
+    initEventDetail();
+  </script>
+</body>
+</html>

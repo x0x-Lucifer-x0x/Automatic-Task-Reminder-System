@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — PlacementOS</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav id="navbar">
+    <span class="logo">PlacementOS</span>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">Dashboard</a>
+      <a href="admin.html" class="nav-link active">Admin</a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    <div class="page-header">
+      <h1>System Admin</h1>
+      <p class="subtitle">Health, logs, and system status</p>
+    </div>
+
+    <!-- Gmail auth warning (shown dynamically) -->
+    <div id="gmail-warning" style="display:none" class="alert alert-error">
+      <div class="alert-title">⚠ Gmail not authorized</div>
+      <p>Email polling will fail until Gmail is authorized.</p>
+      <a href="/api/auth/gmail-setup" class="btn btn-danger">Authorize Gmail →</a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid" id="admin-stats-grid"></div>
+
+    <!-- Last cron run status -->
+    <div id="last-run-status"></div>
+
+    <!-- Cron logs table -->
+    <div class="card" style="margin-bottom:32px">
+      <div class="card-header">
+        <h2>Cron run history</h2>
+      </div>
+      <div class="table-wrapper">
+        <table id="cron-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Found</th>
+              <th>Processed</th>
+              <th>Skipped</th>
+              <th>Duration</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="cron-tbody">
+            <tr>
+              <td colspan="6" class="table-empty">No cron runs yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Skip reason breakdown -->
+    <div id="skip-reasons-section" style="display:none" class="card" style="margin-bottom:32px">
+      <div class="card-header">
+        <h2>Last run skip reasons</h2>
+      </div>
+      <div id="skip-reasons-list"></div>
+    </div>
+
+    <!-- Quick links -->
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <a href="index.html" class="btn btn-secondary">← Dashboard</a>
+      <a href="/api/auth/gmail-setup" class="btn btn-accent">Re-authorize Gmail</a>
+    </div>
+  </main>
+
+  <!-- script.js must load first — it defines apiFetch() used by admin.js -->
+  <script src="script.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
